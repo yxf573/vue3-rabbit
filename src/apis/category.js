@@ -1,9 +1,17 @@
+// 商品类别相关接口 - 请求后端接口
+// JavaScript 模块化
+// Axios / HTTP 请求封装
+// 接口函数封装
+// ES6 语法
+
+// 获取axios封装的后端接口请求
 import request from '@/utils/http'
 
-
-export function getCategoryAPI (id) {
+// 根据id获取参数分类数据
+export function getCategoryAPI(id) {
   return request({
     url: '/category',
+    // 这里是param传参,那么获取route也要使用param传参
     params: {
       id
     }

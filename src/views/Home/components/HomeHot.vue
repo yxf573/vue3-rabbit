@@ -1,19 +1,27 @@
+<!-- 人气推荐 -->
+
 <script setup>
+// 导入复用组件
 import HomePanel from './HomePanel.vue'
 import { getHotAPI } from '@/apis/home'
 import { onMounted, ref } from 'vue'
+
+// 保存人气推荐的数据
 const hotList = ref([])
+// 获取人气推荐的数据的函数
 const getHotList = async () => {
   const res = await getHotAPI()
   hotList.value = res.result
 }
+// 在挂在时就获取数据进行渲染
 onMounted(() => getHotList())
-
 
 </script>
 
 <template>
+  <!-- 给出主标题和副标题 -->
   <HomePanel title="人气推荐" sub-title="人气爆款 不容错过">
+    <!-- 默认插槽的内容 -->
     <ul class="goods-list">
       <li v-for="item in hotList" :key="item.id">
         <RouterLink to="/">

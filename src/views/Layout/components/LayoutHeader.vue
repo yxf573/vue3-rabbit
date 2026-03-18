@@ -1,6 +1,23 @@
+<!-- 头部导航 -->
+
 <script setup>
 import LayoutHeaderUl from './LayoutHeaderUl.vue'
 import HeaderCart from './HeaderCart.vue'
+
+// import { getCategoryAPI } from '@/apis/layout'
+// import { onMounted } from 'vue'
+
+// const categoryList = ref([])
+// const getCategory = async () => {
+//   const res = await getCategoryAPI()
+//   console.log(res)
+//   categoryList.value = res.data.result
+// }
+
+// onMounted(() => {
+//   getCategory()
+// })
+
 </script>
 
 <template>

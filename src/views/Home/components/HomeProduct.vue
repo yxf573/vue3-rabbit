@@ -1,22 +1,31 @@
+<!-- 产品列表 -->
+
 <script setup>
 import HomePanel from './HomePanel.vue'
+// 导入获取产品列表的后端接口
 import { getGoodsAPI } from '@/apis/home'
 import { onMounted, ref } from 'vue'
 import GoodsItem from './GoodsItem.vue'
+
 // 获取数据列表
 const goodsProduct = ref([])
+// 调用产品接口函数
 const getGoods = async () => {
   const res = await getGoodsAPI()
   goodsProduct.value = res.result
 }
+// 组件挂载时就获取数据,并进行渲染
 onMounted(() => getGoods())
 </script>
 
 <template>
+  <!-- 产品列表 位于人气热卖下面 -->
   <div class="home-product">
+    <!-- 循环显示不同类别的产品 - 利用HomePanel模板-只给出主标题 -->
     <HomePanel :title="cate.name" v-for="cate in goodsProduct" :key="cate.id">
       <div class="box">
         <RouterLink class="cover" to="/">
+          <!-- 懒加载图片 -->
           <img v-img-lazy="cate.picture" />
           <strong class="label">
             <span>{{ cate.name }}馆</span>
@@ -24,7 +33,9 @@ onMounted(() => getGoods())
           </strong>
         </RouterLink>
         <ul class="goods-list">
+          <!-- 循环遍历显示分类中的商品信息 -->
           <li v-for="goods in cate.goods" :key="goods.id">
+            <!-- 传递goods -->
             <GoodsItem :goods="goods" />
           </li>
         </ul>

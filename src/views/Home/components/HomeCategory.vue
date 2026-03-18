@@ -1,3 +1,5 @@
+<!-- 首页分类栏 -->
+
 <script setup>
 import { useCategoryStore } from '@/stores/categoryStore'
 
@@ -9,14 +11,17 @@ const categoryStore = useCategoryStore()
   <div class="home-category">
     <ul class="menu">
       <li v-for="item in categoryStore.categoryList" :key="item.id">
+        <!-- 一级类名 -->
         <RouterLink to="/">{{ item.name }}</RouterLink>
+        <!-- 二级类名 -->
         <RouterLink v-for="i in item.children.slice(0, 2)" :key="i" to="/">{{ i.name }}</RouterLink>
-        <!-- 弹层layer位置 -->
+        <!-- 弹层layer位置 - 渲染每个类别推荐商品 -->
         <div class="layer">
           <h4>分类推荐 <small>根据您的购买或浏览记录推荐</small></h4>
           <ul>
             <li v-for="i in item.goods" :key="i.id">
               <RouterLink to="/">
+                <!-- 动态获取图片 :src="i.picture" -->
                 <img :src="i.picture" alt="" />
                 <div class="info">
                   <p class="name ellipsis-2">
@@ -40,6 +45,7 @@ const categoryStore = useCategoryStore()
   width: 250px;
   height: 500px;
   background: rgba(0, 0, 0, 0.8);
+  // background: rgba(0, 0, 0, 0.7);
   position: relative;
   z-index: 99;
 

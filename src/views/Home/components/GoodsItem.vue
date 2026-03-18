@@ -1,7 +1,10 @@
+<!-- 商品信息展示的每个小区域 -->
+
 <script setup>
+// 定义props接收父组件传递过来的数据
 defineProps({
   goods: {
-    tppe: Object,
+    type: Object,
     default: () => { }
   }
 })
@@ -25,6 +28,7 @@ defineProps({
   text-align: center;
   transition: all .5s;
 
+  // 悬停效果
   &:hover {
     transform: translate3d(0, -3px, 0);
     box-shadow: 0 3px 8px rgb(0 0 0 / 20%);

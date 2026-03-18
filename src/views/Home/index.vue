@@ -1,3 +1,5 @@
+<!-- 引入首页组件进行渲染 -->
+
 <script setup>
 import HomeCategory from './components/HomeCategory.vue'
 import HomeBanner from './components/HomeBanner.vue'

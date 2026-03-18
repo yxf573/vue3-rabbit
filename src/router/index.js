@@ -6,6 +6,7 @@ import Login from '@/views/Login/index.vue'
 import Layout from '@/views/Layout/index.vue'
 import Home from '@/views/Home/index.vue'
 import Category from '@/views/Category/index.vue'
+// 子类别的组件路由关系
 import SubCategory from '@/views/SubCategory/index.vue'
 import Detail from '@/views/Detail/index.vue'
 import CartList from '@/views/CartList/index.vue'
@@ -29,10 +30,12 @@ const router = createRouter({
           component: Home
         },
         {
+          // 导航路由参数:id
           path: 'category/:id',
           component: Category
         },
         {
+          // 子类别 二级路由
           path: 'category/sub/:id',
           component: SubCategory
         },
@@ -78,7 +81,7 @@ const router = createRouter({
     }
   ],
   // 路由滚动行为定制
-  scrollBehavior () {
+  scrollBehavior() {
     return {
       top: 0
     }

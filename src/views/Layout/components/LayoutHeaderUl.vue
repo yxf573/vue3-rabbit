@@ -1,4 +1,5 @@
 <script setup>
+// 使用Pinia中的数据
 import { useCategoryStore } from '@/stores/categoryStore'
 const categoryStore = useCategoryStore()
 </script>
@@ -9,7 +10,10 @@ const categoryStore = useCategoryStore()
     <li class="home">
       <RouterLink to="/">首页</RouterLink>
     </li>
+    <!-- 使用categoryStore中的数据categoryList -->
     <li class="home" v-for="item in categoryStore.categoryList" :key="item.id">
+      <!-- RouterLink 配置路由跳转 模板字符串:to="`/category/${item.id}`" -->
+       <!-- 使用 active-class 实现激活状态显示 -->
       <RouterLink active-class="active" :to="`/category/${item.id}`">
         {{ item.name }}
       </RouterLink>
@@ -43,6 +47,7 @@ const categoryStore = useCategoryStore()
       }
     }
 
+    // 激活状态样式
     .active {
       color: $xtxColor;
       border-bottom: 1px solid $xtxColor;

@@ -1,5 +1,7 @@
+<!-- 新鲜好物和人气推荐模块的组件复用 -->
+
 <script setup>
-// 定义props
+// 定义props - 纯文本
 defineProps({
   // 主标题
   title: {
@@ -23,7 +25,7 @@ defineProps({
           {{ title }}<small>{{ subTitle }}</small>
         </h3>
       </div>
-      <!-- 主体内容区域 -->
+      <!-- 主体内容区域 - 复杂模板使用插槽 - 多块插槽：具名插槽 -->
       <slot />
     </div>
   </div>

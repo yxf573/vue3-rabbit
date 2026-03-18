@@ -1,22 +1,28 @@
+<!-- 新鲜好物 -->
+
 <script setup>
+// 引入复用组件
 import HomePanel from './HomePanel.vue'
+
 import { findNewAPI } from '@/apis/home'
 import { onMounted, ref } from 'vue'
 
-// 获取数据
+// 获取新鲜好物的数据
 const newList = ref([])
 
 const getNewList = async () => {
   const res = await findNewAPI()
   newList.value = res.result
 }
-
+// 组件挂载后获取数据 进行渲染
 onMounted(() => getNewList())
 
 </script>
 
 <template>
+  <!-- 给出主标题和副标题 -->
   <HomePanel title="新鲜好物" sub-title="新鲜出炉 品质靠谱">
+    <!-- 默认插槽的内容 -->
     <ul class="goods-list">
       <li v-for="item in newList" :key="item.id">
         <RouterLink :to="`/detail/${item.id}`">

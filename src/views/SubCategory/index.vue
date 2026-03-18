@@ -1,15 +1,21 @@
 <script setup>
+// 导入请求接口
 import { getCategoryFilterAPI, getSubCategoryAPI } from '@/apis/category'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import GoodsItem from '../Home/components/GoodsItem.vue'
+
 // 获取面包屑导航数据
 const categoryData = ref({})
+// 获取路由参数
 const route = useRoute()
+// 获取分类数据
 const getCategoryData = async () => {
   const res = await getCategoryFilterAPI(route.params.id)
+  // 获取返回数据中的result对象,并赋值给categoryData
   categoryData.value = res.result
 }
+// 挂载时获取分类数据
 onMounted(() => getCategoryData())
 
 // 获取基础列表数据渲染
@@ -26,7 +32,6 @@ const getGoodList = async () => {
   goodList.value = res.result.items
 }
 onMounted(() => getGoodList())
-
 
 // tab切换回调
 const tabChange = () => {
@@ -56,9 +61,13 @@ const load = async () => {
     <!-- 面包屑 -->
     <div class="bread-container">
       <el-breadcrumb separator=">">
+        <!-- 第一级 -->
         <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
-        <el-breadcrumb-item :to="{ path: `/category/${categoryData.parentId}` }">{{ categoryData.parentName }}
+        <!-- 第二级 -->
+        <el-breadcrumb-item :to="{ path: `/category/${categoryData.parentId}` }">
+          {{ categoryData.parentName }}
         </el-breadcrumb-item>
+        <!-- 第三级 -->
         <el-breadcrumb-item>{{ categoryData.name }}</el-breadcrumb-item>
       </el-breadcrumb>
     </div>
@@ -76,8 +85,6 @@ const load = async () => {
   </div>
 
 </template>
-
-
 
 <style lang="scss" scoped>
 .bread-container {

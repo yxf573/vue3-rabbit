@@ -3,7 +3,11 @@
 import GoodsItem from '../Home/components/GoodsItem.vue'
 import { useBanner } from './composables/useBanner'
 import { useCategory } from './composables/useCategory'
+
+// 获取对应轮播图数据
 const { bannerList } = useBanner()
+
+// 获取分类数据的业务逻辑封装成了一个函数 useCategory，调用这个函数就能得到分类数据
 const { categoryData } = useCategory()
 
 
@@ -14,11 +18,15 @@ const { categoryData } = useCategory()
     <div class="container m-top-20">
       <!-- 面包屑 -->
       <div class="bread-container">
+        <!-- el-breadcrumb 面包屑中间的分隔符 -->
         <el-breadcrumb separator=">">
+          <!-- el-breadcrumb-item 面包屑中的导航项 path就是跳转路径 -->
           <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+          <!-- 将得到的分类数据进行渲染 -->
           <el-breadcrumb-item>{{ categoryData.name }}</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
+
       <!-- 轮播图 -->
       <div class="home-banner">
         <el-carousel height="500px">
@@ -27,10 +35,14 @@ const { categoryData } = useCategory()
           </el-carousel-item>
         </el-carousel>
       </div>
+
+      <!-- 显示全部分类数据 -->
       <div class="sub-list">
+        <!-- 第一个板块 当前类别的全部分类 -->
         <h3>全部分类</h3>
         <ul>
           <li v-for="i in categoryData.children" :key="i.id">
+            <!-- 将子类别实现路由跳转  -->
             <RouterLink :to="`/category/sub/${i.id}`">
               <img :src="i.picture" />
               <p>{{ i.name }}</p>
@@ -38,11 +50,13 @@ const { categoryData } = useCategory()
           </li>
         </ul>
       </div>
+      <!-- 所有类别分别显示各自的商品 -->
       <div class="ref-goods" v-for="item in categoryData.children" :key="item.id">
         <div class="head">
           <h3>- {{ item.name }}-</h3>
         </div>
         <div class="body">
+          <!-- 显示各自商品 -->
           <GoodsItem v-for="good in item.goods" :goods="good" :key="good.id" />
         </div>
       </div>
@@ -134,7 +148,7 @@ const { categoryData } = useCategory()
   width: 1240px;
   height: 500px;
   margin: 0 auto;
-
+  // 去掉原本的绝对定位
 
   img {
     width: 100%;
