@@ -14,6 +14,7 @@ import { lazyPlugin } from '@/directives'
 import { componentPlugin } from '@/components'
 
 const app = createApp(App)
+// 获取pinia实例对象
 const pinia = createPinia()
 // 注册持久化插件
 pinia.use(piniaPluginPersistedstate)
@@ -22,7 +23,7 @@ app.use(router)
 
 // 注册懒加载插件
 app.use(lazyPlugin)
-
+// sku插件和image插件 - 全局插件
 app.use(componentPlugin)
 app.mount('#app')
 

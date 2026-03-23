@@ -9,11 +9,16 @@ const cartStore = useCartStore()
 <template>
   <div class="cart">
     <a class="curr" href="javascript:;">
-      <i class="iconfont icon-cart"></i><em>{{ cartStore.cartList.length }}</em>
+      <!-- 购物车图标 -->
+      <i class="iconfont icon-cart"></i>
+      <!-- cartStore.cartList.length 购物车的商品数量 -->
+      <em>{{ cartStore.cartList.length }}</em>
     </a>
+    <!-- 鼠标移动到这个购物车图标上面才进行显示 -->
     <div class="layer">
       <div class="list">
-
+        <!-- 商品列表 -->
+         <!-- cartStore.cartList 渲染pinia管理的购物车商品 -->
         <div class="item" v-for="i in cartStore.cartList" :key="i">
           <RouterLink to="">
             <img :src="i.picture" alt="" />
@@ -28,15 +33,17 @@ const cartStore = useCartStore()
               <p class="count">x{{ i.count }}</p>
             </div>
           </RouterLink>
+          <!-- 删除图标 -->
           <i class="iconfont icon-close-new" @click="cartStore.delCart(i.skuId)"></i>
         </div>
-
       </div>
+      <!-- 商品统计区域 -->
       <div class="foot">
         <div class="total">
           <p>共 {{ cartStore.allCount }} 件商品</p>
           <p>&yen; {{ cartStore.allPrice.toFixed(2) }} </p>
         </div>
+        <!-- 前往购物车页面 $router.push('/cartlist') -->
         <el-button size="large" type="primary" @click="$router.push('/cartlist')">去购物车结算</el-button>
       </div>
     </div>

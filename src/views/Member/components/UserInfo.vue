@@ -1,20 +1,23 @@
+<!-- 个人中心 -->
+
 <script setup>
 import { getLikeListAPI } from '@/apis/user'
 import { useUserStore } from '@/stores/userStore'
 import { onMounted, ref } from 'vue'
 import GoodsItem from '@/views/Home/components/GoodsItem.vue'
+
+// 导入用户数据
 const userStore = useUserStore()
 
-
+// 保存猜你喜欢商品数据
 const likeList = ref([])
-
+// 获取猜你喜欢商品数据
 const getLikeList = async () => {
   const res = await getLikeListAPI({ limit: 4 })
   likeList.value = res.result
 }
-
+// 挂载时获取猜你喜欢数据
 onMounted(() => getLikeList())
-
 
 </script>
 
@@ -48,6 +51,7 @@ onMounted(() => getLikeList())
         <h4 data-v-bcb266e0="">猜你喜欢</h4>
       </div>
       <div class="goods-list">
+        <!-- 渲染猜你喜欢商品 -->
         <GoodsItem v-for="good in likeList" :key="good.id" :goods="good" />
       </div>
     </div>

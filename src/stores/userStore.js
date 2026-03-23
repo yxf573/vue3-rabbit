@@ -15,7 +15,9 @@ export const useUserStore = defineStore('user', () => {
   const getUserInfo = async ({ account, password }) => {
     const res = await loginAPI({ account, password })
     userInfo.value = res.result
+
     // 合并购物车的操作
+    // 数组中有三个字段，skuId, count, selected，用map映射成后端需要的格式
     await mergeCartAPI(cartStore.cartList.map(item => {
       return {
         skuId: item.skuId,
@@ -28,6 +30,7 @@ export const useUserStore = defineStore('user', () => {
 
   // 退出时清除用户信息
   const clearUserInfo = () => {
+    // 清除用户信息
     userInfo.value = {}
     // 执行清除购物车的action
     cartStore.clearCart()
@@ -41,6 +44,8 @@ export const useUserStore = defineStore('user', () => {
   }
 },
 
+  // 添加一个持久化配置项 - 在localStorage里存储数据 这样刷新页面就不会丢失了
   {
     persist: true,
-  })
+  }
+)

@@ -1,6 +1,29 @@
+<!-- 我的订单 -->
+
 <script setup>
 import { getUserOrder } from '@/apis/order'
 import { onMounted, ref } from 'vue'
+
+// 获取订单列表
+const orderList = ref([])
+// 计算订单总数
+const total = ref(0)
+const params = ref({
+  orderState: 0,
+  page: 1,
+  // 每页条数 要前后端保持一致
+  pageSize: 2
+})
+// 获取订单列表函数
+const getOrderList = async () => {
+  const res = await getUserOrder(params.value)
+  orderList.value = res.result.items
+  // 获取total值 进行分页组件的渲染
+  total.value = res.result.counts
+}
+// 挂载时获取订单列表 进行渲染
+onMounted(() => getOrderList())
+
 // tab列表
 const tabTypes = [
   { name: "all", label: "全部订单" },
@@ -11,37 +34,24 @@ const tabTypes = [
   { name: "complete", label: "已完成" },
   { name: "cancel", label: "已取消" }
 ]
-// 获取订单列表
-const orderList = ref([])
-const total = ref(0)
-const params = ref({
-  orderState: 0,
-  page: 1,
-  pageSize: 2
-})
-const getOrderList = async () => {
-  const res = await getUserOrder(params.value)
-  orderList.value = res.result.items
-  total.value = res.result.counts
-}
-
-onMounted(() => getOrderList())
-
-// tab切换
+// tab切换 type是下标值
 const tabChange = (type) => {
-  console.log(type)
+  // console.log(type)
+  // 修改params中的orderState值 进行订单列表的切换
   params.value.orderState = type
+  // 重新获取订单数据
   getOrderList()
 }
 
 // 页数切换
 const pageChange = (page) => {
-  console.log(page)
+  // console.log(page)
+  // 修改params中的page值 进行订单列表的切换
   params.value.page = page
   getOrderList()
 }
 
-
+// 将订单状态进行转换显示
 const fomartPayState = (payState) => {
   const stateMap = {
     1: '待付款',
@@ -57,6 +67,7 @@ const fomartPayState = (payState) => {
 
 <template>
   <div class="order-container">
+    <!-- 点击时实现tab切换 -->
     <el-tabs @tab-change="tabChange">
       <!-- tab切换 -->
       <el-tab-pane v-for="item in tabTypes" :key="item.name" :label="item.label" />
@@ -98,7 +109,8 @@ const fomartPayState = (payState) => {
                 </ul>
               </div>
               <div class="column state">
-                <p>{{ fomartPayState(order.orderState) }}</p>
+                <!-- 订单状态 - 使用formatPayState函数将订单状态与对应中文进行适配 -->
+                <p>{{ formatPayState(order.orderState) }}</p>
                 <p v-if="order.orderState === 3">
                   <a href="javascript:;" class="green">查看物流</a>
                 </p>
@@ -132,10 +144,18 @@ const fomartPayState = (payState) => {
               </div>
             </div>
           </div>
-          <!-- 分页 -->
+          <!-- 分页组件 -->
           <div class="pagination-container">
-            <el-pagination :total="total" @current-change="pageChange" :page-size="params.pageSize" background
-              layout="prev, pager, next" />
+            <!-- 绑定:total="total" -->
+            <!-- :page-size="params.pageSize" 每页条数 要前后端保持一致 -->
+            <!-- @current-change="pageChange" 切换分页要进行修改 -->
+            <el-pagination 
+              :total="total" 
+              @current-change="pageChange" 
+              :page-size="params.pageSize" 
+              background
+              layout="prev, pager, next" 
+            />
           </div>
         </div>
       </div>

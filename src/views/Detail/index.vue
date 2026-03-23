@@ -1,48 +1,71 @@
 <script setup>
+// 引入热榜组件
 import DetailHot from './components/DetailHot.vue'
+// 获取请求接口 获取商品详情
 import { getDetail } from '@/apis/detail'
+
 import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { onBeforeRouteUpdate, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useCartStore } from '@/stores/cartStore'
 const cartStore = useCartStore()
+
+// 1. 商品详情数据 - 需要在多个函数中使用 - 响应式
+// 商品详情数据-响应式
 const goods = ref({})
 const route = useRoute()
-const getGoods = async () => {
-  const res = await getDetail(route.params.id)
+// 获取商品详情数据 - 默认参数id
+const getGoods = async (id = route.params.id) => {
+  const res = await getDetail(id)
   goods.value = res.result
+  // console.log(goods.value)
 }
+// 挂载时调用
 onMounted(() => getGoods())
 
-// sku规格被操作时
-let skuObj = {}
+// // 在这里处理goods组件复用的数据
+// onBeforeRouteUpdate((to) => {
+//   // console.log(to.params.id)
+//   getGoods(to.params.id)
+// })
+
+
+// 2. 购物车模块
+// sku规格被操作时 - 接受子组件传递的数据
+let skuObj = {} // 保存返回数据
 const skuChange = (sku) => {
-  console.log(sku)
+  // console.log(sku)
+  // 用这个来判断是否选择值 - 只有所有规格全部选中才会有skuId
   skuObj = sku
 }
 
-// count
+// count - 选择商品数量
 const count = ref(1)
 const countChange = (count) => {
-  console.log(count)
+  // console.log(count)
 }
 
 // 添加购物车
-const addCart = () => {
+const addCart = async () => {
+  // 如果对应Id存在 则添加购物车
   if (skuObj.skuId) {
-    console.log(skuObj, cartStore.addCart)
+    // console.log(skuObj, cartStore.addCart)
     // 规则已经选择  触发action
-    cartStore.addCart({
-      id: goods.value.id,
-      name: goods.value.name,
-      picture: goods.value.mainPictures[0],
-      price: goods.value.price,
-      count: count.value,
-      skuId: skuObj.skuId,
-      attrsText: skuObj.specsText,
-      selected: true
+    const res = await cartStore.addCart({
+      id: goods.value.id, // 商品id
+      name: goods.value.name, // 商品名称
+      picture: goods.value.mainPictures[0], // 商品图片
+      price: goods.value.price, // 商品价格
+      count: count.value, // 商品数量
+      skuId: skuObj.skuId, // 规格id
+      attrsText: skuObj.specsText, // 规格文本
+      selected: true // 选中状态
     })
-  } else {
+    // console.log(res)
+    ElMessage.success(res.message)
+  } 
+  // 否则提示用户选择规格
+  else {
     // 规格没有选择 提示用户
     ElMessage.warning('请选择规格')
   }
@@ -52,7 +75,10 @@ const addCart = () => {
 
 <template>
   <div class="xtx-goods-page">
+    <!-- 使用v-if 手动控制渲染时机-有这个数据才进行渲染 -->
     <div class="container" v-if="goods.details">
+    <!-- <div class="container" > -->
+      <!-- 面包屑 -->
       <div class="bread-container">
         <el-breadcrumb separator=">">
           <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
@@ -61,13 +87,29 @@ const addCart = () => {
                 1. 可选链的语法?. 
                 2. v-if手动控制渲染时机 保证只有数据存在才渲染
             -->
-          <el-breadcrumb-item :to="{ path: `/category/${goods.categories[1].id}` }">{{ goods.categories[1].name }}
+          <!-- 使用可选链 ?. -->
+          <!-- <el-breadcrumb-item :to="{ path: `/category/${goods.categories?.[1]?.id}` }">
+            {{ goods.categories?.[1]?.name }}
+          </el-breadcrumb-item> -->
+          
+          <el-breadcrumb-item :to="{ path: `/category/${goods.categories[1].id}` }">
+            {{ goods.categories[1].name }}
           </el-breadcrumb-item>
-          <el-breadcrumb-item :to="{ path: `/category/sub/${goods.categories[0].id}` }">{{
-            goods.categories[0].name
-          }}
+          <el-breadcrumb-item :to="{ path: `/category/sub/${goods.categories[0].id}` }">
+            {{
+              goods.categories[0].name
+            }}
           </el-breadcrumb-item>
-          <el-breadcrumb-item>抓绒保暖，毛毛虫子儿童运动鞋</el-breadcrumb-item>
+          <!-- 使用可选链 ?. -->
+          <!-- <el-breadcrumb-item :to="{ path: `/category/sub/${goods.categories?.[0].id}` }">
+            {{
+              goods.categories?.[0].name
+            }}
+          </el-breadcrumb-item> -->
+          <!-- <el-breadcrumb-item>抓绒保暖，毛毛虫子儿童运动鞋</el-breadcrumb-item> -->
+          <el-breadcrumb-item>{{ goods.name }}</el-breadcrumb-item>
+          <!-- 使用可选链 ?. -->
+          <!-- <el-breadcrumb-item>{{ goods?.name }}</el-breadcrumb-item> -->
         </el-breadcrumb>
       </div>
       <!-- 商品信息 -->
@@ -75,9 +117,9 @@ const addCart = () => {
         <div>
           <div class="goods-info">
             <div class="media">
-              <!-- 图片预览区 -->
+              <!-- 图片预览区 使用缩略图组件XtxImageView -->
               <XtxImageView :image-list="goods.mainPictures" />
-              <!-- 统计数量 -->
+              <!-- 统计区域 -->
               <ul class="goods-sales">
                 <li>
                   <p>销量人气</p>
@@ -96,7 +138,7 @@ const addCart = () => {
                 </li>
                 <li>
                   <p>品牌信息</p>
-                  <p>{{ goods.brand.name }}</p>
+                  <p>{{ goods.brand?.name }}</p>
                   <p><i class="iconfont icon-dynamic-filling"></i>品牌主页</p>
                 </li>
               </ul>
@@ -104,7 +146,9 @@ const addCart = () => {
             <div class="spec">
               <!-- 商品信息区 -->
               <p class="g-name"> {{ goods.name }} </p>
+              <!-- 描述 -->
               <p class="g-desc">{{ goods.desc }} </p>
+              <!-- 价格 -->
               <p class="g-price">
                 <span>{{ goods.oldPrice }}</span>
                 <span> {{ goods.price }}</span>
@@ -124,9 +168,9 @@ const addCart = () => {
                   </dd>
                 </dl>
               </div>
-              <!-- sku组件 -->
+              <!-- sku组件 传递数据goods 接受数据@change="skuChange" -->
               <XtxSku :goods="goods" @change="skuChange" />
-              <!-- 数据组件 -->
+              <!-- 数据组件 count记录选择数量，countChange处理数量变化 -->
               <el-input-number v-model="count" @change="countChange" />
               <!-- 按钮组件 -->
               <div>
@@ -159,7 +203,8 @@ const addCart = () => {
             </div>
             <!-- 24热榜+专题推荐 -->
             <div class="goods-aside">
-              <!-- 24小时 -->
+              <!-- 使用组件 -->
+              <!-- 24小时 props传参 hotType 加上冒号后面才是参数-->
               <DetailHot :hot-type="1" />
               <!-- 周 -->
               <DetailHot :hot-type="2" />

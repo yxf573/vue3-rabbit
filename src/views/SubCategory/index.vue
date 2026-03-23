@@ -18,8 +18,9 @@ const getCategoryData = async () => {
 // 挂载时获取分类数据
 onMounted(() => getCategoryData())
 
-// 获取基础列表数据渲染
+// 获取二级分类列表数据渲染
 const goodList = ref([])
+// 请求数据
 const reqData = ref({
   categoryId: route.params.id,
   page: 1,
@@ -33,9 +34,9 @@ const getGoodList = async () => {
 }
 onMounted(() => getGoodList())
 
-// tab切换回调
+// tab切换回调 - 重新请求数据
 const tabChange = () => {
-  console.log('tab切换了', reqData.value.sortField)
+  // console.log('tab切换了', reqData.value.sortField)
   reqData.value.page = 1
   getGoodList()
 }
@@ -43,12 +44,12 @@ const tabChange = () => {
 // 加载更多
 const disabled = ref(false)
 const load = async () => {
-  console.log('加载更多数据咯')
   // 获取下一页的数据
   reqData.value.page++
   const res = await getSubCategoryAPI(reqData.value)
+  // 新老数据拼接
   goodList.value = [...goodList.value, ...res.result.items]
-  // 加载完毕 停止监听
+  // 加载完毕 判断item是否为空 停止监听
   if (res.result.items.length === 0) {
     disabled.value = true
   }
@@ -72,11 +73,14 @@ const load = async () => {
       </el-breadcrumb>
     </div>
     <div class="sub-container">
+    <!-- reqData.sortField 获取选择的tab栏 @tab-change="tabChange" 点击事件-->
       <el-tabs v-model="reqData.sortField" @tab-change="tabChange">
         <el-tab-pane label="最新商品" name="publishTime"></el-tab-pane>
         <el-tab-pane label="最高人气" name="orderNum"></el-tab-pane>
         <el-tab-pane label="评论最多" name="evaluateNum"></el-tab-pane>
       </el-tabs>
+      <!-- v-infinite-scroll="load" 监听是否触底 load方法 -->
+      <!-- :infinite-scroll-disabled="disabled" item数据加载完毕禁止加载 -->
       <div class="body" v-infinite-scroll="load" :infinite-scroll-disabled="disabled">
         <!-- 商品列表-->
         <GoodsItem v-for="goods in goodList" :goods="goods" :key="goods.id" />

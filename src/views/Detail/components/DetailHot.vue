@@ -3,9 +3,9 @@
 import { getHotGoodsAPI } from '@/apis/detail'
 import { computed } from 'vue'
 import { onMounted, ref } from 'vue'
-import { useRoute } from 'vue-router'
-// 设计props参数 适配不同的title和数据
+import { onBeforeRouteUpdate, useRoute } from 'vue-router'
 
+// 设计props参数 适配不同的title和数据
 const props = defineProps({
   hotType: {
     type: Number
@@ -17,28 +17,37 @@ const TYPEMAP = {
   1: '24小时热榜',
   2: '周热榜'
 }
+// 计算属性 根据传入的hotType计算出title
 const title = computed(() => TYPEMAP[props.hotType])
 
 // 1. 封装接口
 // 2. 调用接口渲染模版
 const hotList = ref([])
 const route = useRoute()
-const getHotList = async () => {
+const getHotList = async (id = route.params.id) => {
   const res = await getHotGoodsAPI({
-    id: route.params.id,
+    id: id,
     type: props.hotType
   })
   hotList.value = res.result
+  // console.log(hotList.value)
 }
 onMounted(() => getHotList())
+
+// onBeforeRouteUpdate((to) => {
+//   getHotList(to.params.id)
+// })
+
 </script>
 
 
 <template>
   <div class="goods-hot">
+    <!-- 显示标题 -->
     <h3>{{ title }}</h3>
-    <!-- 商品区块 -->
+    <!-- 商品区块 detail/:id :to="`/detail/${item.id}`" -->
     <RouterLink to="/" class="goods-item" v-for="item in hotList" :key="item.id">
+    <!-- <RouterLink :to="`/detail/${item.id}`" class="goods-item" v-for="item in hotList" :key="item.id"> -->
       <img :src="item.picture" alt="" />
       <p class="name ellipsis">{{ item.name }}</p>
       <p class="desc ellipsis">{{ item.desc }}</p>

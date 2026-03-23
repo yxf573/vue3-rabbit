@@ -31,10 +31,10 @@ const rules = {
   ],
   agree: [
     {
+      // 自定义校验逻辑
       validator: (rule, value, callback) => {
-        console.log(value)
-        // 自定义校验逻辑
-        // 勾选就通过 不勾选就不通过
+        // console.log(value)
+        // value为true 勾选就通过  value为false 不勾选就不通过
         if (value) {
           callback()
         } else {
@@ -45,18 +45,21 @@ const rules = {
   ]
 }
 
-// 3. 获取form实例做统一校验
+// 3. 获取form实例做统一校验 标签上ref="formRef" 获取实例对象 formRef.value
 const formRef = ref(null)
 const router = useRouter()
 const doLogin = () => {
+  // 解构赋值
   const { account, password } = form.value
   // 调用实例方法
   formRef.value.validate(async (valid) => {
     // valid: 所有表单都通过校验  才为true
-    console.log(valid)
+    // console.log(valid)
+
     // 以valid做为判断条件 如果通过校验才执行登录逻辑
     if (valid) {
       // TODO LOGIN
+      // 获取 用户信息 触发action 获取用户信息的action需要传递账号和密码
       await userStore.getUserInfo({ account, password })
       // 1. 提示用户
       ElMessage({ type: 'success', message: '登录成功' })
@@ -93,18 +96,26 @@ const doLogin = () => {
         </nav>
         <div class="account-box">
           <div class="form">
+            <!-- 表单 el-form绑定表单对象和规则对象 :rules="rules" -->
             <el-form ref="formRef" :model="form" :rules="rules" label-position="right" label-width="60px" status-icon>
+              <!-- 指定校验字段名 prop="account" -->
               <el-form-item prop="account" label="账户">
+                <!-- 绑定表单数据 v-model="form.account" -->
                 <el-input v-model="form.account" />
               </el-form-item>
+              <!-- prop="password" 密码校验字段名 -->
               <el-form-item prop="password" label="密码">
+                <!-- 绑定表单数据 v-model="form.password" -->
                 <el-input v-model="form.password" />
               </el-form-item>
+              <!-- prop="agree" 协议校验字段名 -->
               <el-form-item prop="agree" label-width="22px">
+                <!-- 绑定表单数据 v-model="form.agree" -->
                 <el-checkbox size="large" v-model="form.agree">
                   我已同意隐私条款和服务条款
                 </el-checkbox>
               </el-form-item>
+              <!-- 点击登录进行整体校验 -->
               <el-button size="large" class="subBtn" @click="doLogin">点击登录</el-button>
             </el-form>
           </div>

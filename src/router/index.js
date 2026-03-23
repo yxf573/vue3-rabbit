@@ -39,34 +39,42 @@ const router = createRouter({
           path: 'category/sub/:id',
           component: SubCategory
         },
+        // 商品详情页路由
         {
           path: 'detail/:id',
           component: Detail
         },
+        // 购物车路由
         {
           path: 'cartlist',
           component: CartList
         },
+        // 结算页路由 二级路由
         {
           path: 'checkout',
           component: Checkout
         },
+        // 支付页面路由
         {
           path: 'pay',
           component: Pay
         },
+        // 支付回退路径
         {
           path: 'paycallback',
           component: PayBack
         },
+        // 会员中心路由 二级路由
         {
           path: 'member',
           component: Member,
           children: [
+            // 三级路由 默认路由 个人信息
             {
               path: '',
               component: UserInfo
             },
+            // 三级路由 我的订单
             {
               path: 'order',
               component: UserOrder
@@ -75,12 +83,13 @@ const router = createRouter({
         }
       ]
     },
+    // 登录 一级路由
     {
       path: '/login',
       component: Login
     }
   ],
-  // 路由滚动行为定制
+  // 路由滚动行为定制 实现路由切换回到顶部
   scrollBehavior() {
     return {
       top: 0

@@ -11,6 +11,7 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores/userStore'
+import router from '@/router'
 
 // 创建请求对象 httpInstance
 const httpInstance = axios.create({
@@ -31,10 +32,13 @@ httpInstance.interceptors.request.use(config => {
   const userStore = useUserStore()
   // 2. 按照后端的要求拼接token数据
   const token = userStore.userInfo.token
+  // 如果有token数据，就把它添加到请求头里
   if (token) {
     // 这样需要登录态的接口就都能自动带上身份信息
+    // `Bearer ${token}` 后端要求的拼接格式
     config.headers.Authorization = `Bearer ${token}`
   }
+
   return config
 }, e => Promise.reject(e))
 
@@ -45,6 +49,15 @@ httpInstance.interceptors.response.use(res => res.data, e => {
     type: 'warning',
     message: e.response.data.message
   })
+  // 401token失效处理
+  // 1. 清楚本地用户数据
+  // 2.跳转到登录页
+  if (e.response.status === 401) {
+    const userStore = useUserStore()
+    userStore.clearUserInfo()
+    router.push('/login')
+  }
+
   return Promise.reject(e)
 })
 

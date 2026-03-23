@@ -3,13 +3,14 @@ import { getOrderAPI } from '@/apis/pay'
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 const route = useRoute()
+// 保存订单信息的对象
 const orderInfo = ref({})
-
+// 获取订单信息的函数
 const getOrderInfo = async () => {
   const res = await getOrderAPI(route.query.orderId)
   orderInfo.value = res.result
 }
-
+// 组件挂载后获取订单信息
 onMounted(() => getOrderInfo())
 
 </script>
@@ -21,11 +22,14 @@ onMounted(() => getOrderInfo())
       <!-- 支付结果 -->
       <div class="pay-result">
         <!-- 路由参数获取到的是字符串而不是布尔值 -->
+        <!-- 条件渲染，通过获取路由参数的结果判断是否支付成功 -->
         <span class="iconfont icon-queren2 green" v-if="$route.query.payResult === 'true'"></span>
         <span class="iconfont icon-shanchu red" v-else></span>
+        <!-- 支付结果提示 -->
         <p class="tit">支付{{ $route.query.payResult === 'true' ? '成功' : '失败' }}</p>
         <p class="tip">我们将尽快为您发货，收货期间请保持手机畅通</p>
         <p>支付方式：<span>支付宝</span></p>
+        <!-- 订单金额 空对象会报Undefined错误 -->
         <p>支付金额：<span>¥{{ orderInfo.payMoney?.toFixed(2) }}</span></p>
         <div class="btn">
           <el-button type="primary" style="margin-right:20px">查看订单</el-button>

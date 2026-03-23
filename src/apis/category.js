@@ -34,7 +34,8 @@ export const getCategoryFilterAPI = (id) => {
 }
 
 /**
- * @description: 获取导航数据
+ * @description: 获取导航数据 二级分类列表数据
+ * POST 请求携带的数据通常使用 data 字段来传递。
  * @data { 
      categoryId: 1005000 ,
      page: 1,

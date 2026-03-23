@@ -3,10 +3,13 @@
 <script setup>
 import { useUserStore } from '@/stores/userStore'
 import { useRouter } from 'vue-router'
+
+// 获取用户信息
 const userStore = useUserStore()
 const router = useRouter()
+// 点击确定退出登录的回调函数
 const confirm = () => {
-  console.log('用户要退出登录了')
+  // console.log('用户要退出登录了')
   // 退出登录业务逻辑实现
   // 1.清除用户信息 触发action
   userStore.clearUserInfo()
@@ -25,6 +28,7 @@ const confirm = () => {
         <template v-if="userStore.userInfo.token">
           <li><a href="javascript:;"><i class=" iconfont icon-user"></i>{{ userStore.userInfo.account }}</a></li>
           <li>
+            <!-- 退出登录确认 @confirm="confirm"点击弹窗确定按钮 -->
             <el-popconfirm @confirm="confirm" title="确认退出吗?" confirm-button-text="确认" cancel-button-text="取消">
               <template #reference>
                 <a href="javascript:;">退出登录</a>
@@ -32,9 +36,11 @@ const confirm = () => {
             </el-popconfirm>
           </li>
           <li><a href="javascript:;">我的订单</a></li>
-          <li><a href="javascript:;">会员中心</a></li>
+          <li><a href="javascript:;" @click="$router.push('/member')">会员中心</a></li>
         </template>
+        <!-- 未登录状态 -->
         <template v-else>
+          <!-- 跳转到登录页面 -->
           <li><a href="javascript:;" @click="$router.push('/login')">请先登录</a></li>
           <li><a href="javascript:;">帮助中心</a></li>
           <li><a href="javascript:;">关于我们</a></li>

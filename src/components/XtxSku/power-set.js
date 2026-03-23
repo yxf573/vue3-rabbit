@@ -1,5 +1,7 @@
 
-export default function bwPowerSet (originalSet) {
+// 计算子集算法
+
+export default function bwPowerSet(originalSet) {
   const subSets = []
 
   // We will have 2^n possible combinations (where n is a length of original set).

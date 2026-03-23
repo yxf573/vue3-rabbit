@@ -10,7 +10,6 @@ const { bannerList } = useBanner()
 // 获取分类数据的业务逻辑封装成了一个函数 useCategory，调用这个函数就能得到分类数据
 const { categoryData } = useCategory()
 
-
 </script>
 
 <template>

@@ -4,11 +4,14 @@ import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useCountDown } from '@/composables/useCountDown'
 const { formatTime, start } = useCountDown()
-// 获取订单数据
+// 当前路由实例
 const route = useRoute()
+// 订单信息对象
 const payInfo = ref({})
 const getPayInfo = async () => {
   const res = await getOrderAPI(route.query.id)
+  console.log(res.result)
+  // 获取订单详细信息
   payInfo.value = res.result
   // 初始化倒计时秒数
   start(res.result.countdown)
@@ -21,6 +24,7 @@ onMounted(() => getPayInfo())
 const baseURL = 'http://pcapi-xiaotuxian-front-devtest.itheima.net/'
 const backURL = 'http://127.0.0.1:5173/paycallback'
 const redirectUrl = encodeURIComponent(backURL)
+// 携带订单id以及回调地址跳转到支付地址（get）
 const payUrl = `${baseURL}pay/aliPay?orderId=${route.query.id}&redirect=${redirectUrl}`
 </script>
 
@@ -46,6 +50,7 @@ const payUrl = `${baseURL}pay/aliPay?orderId=${route.query.id}&redirect=${redire
         <div class="item">
           <p>支付平台</p>
           <a class="btn wx" href="javascript:;"></a>
+          <!-- 支付宝支付 绑定支付路径 -->
           <a class="btn alipay" :href="payUrl"></a>
         </div>
         <div class="item">

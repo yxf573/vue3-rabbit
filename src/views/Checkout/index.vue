@@ -3,11 +3,15 @@ import { getCheckInfoAPI, createOrderAPI } from '@/apis/checkout'
 import { useRouter } from 'vue-router'
 import { onMounted, ref } from 'vue'
 import { useCartStore } from '@/stores/cartStore'
+
+// 引入购物车的 store
 const cartStore = useCartStore()
+// router 实例
 const router = useRouter()
 // 获取结算信息
 const checkInfo = ref({}) // 订单对象
 const curAddress = ref({}) // 默认地址
+// 获取信息的函数
 const getCheckInfo = async () => {
   const res = await getCheckInfoAPI()
   checkInfo.value = res.result
@@ -17,6 +21,7 @@ const getCheckInfo = async () => {
   curAddress.value = item
 }
 
+// 挂载时加载数据
 onMounted(() => getCheckInfo())
 
 // 控制弹框打开
@@ -24,39 +29,54 @@ const showDialog = ref(false)
 
 
 // 切换地址
+// 保存当前点击选中的地址
 const activeAddress = ref({})
+// 点击时进行赋值
 const switchAddress = (item) => {
   activeAddress.value = item
 }
+// 点击确定时将当前选中的地址赋值给 curAddress
 const confirm = () => {
+  // 保存当前选中的地址 渲染页面
   curAddress.value = activeAddress.value
+  // 控制弹框关闭
   showDialog.value = false
+  // 将当前选中的地址重置
   activeAddress.value = {}
 }
 
 // 创建订单
 const createOrder = async () => {
+  // 创建订单接口需要传递的参数
   const res = await createOrderAPI({
+    // 配送时间
     deliveryTimeType: 1,
+    // 支付方式
     payType: 1,
+    // 支付渠道
     payChannel: 1,
+    // 买家留言
     buyerMessage: '',
+    // 订单商品列表
     goods: checkInfo.value.goods.map(item => {
       return {
         skuId: item.skuId,
         count: item.count
       }
     }),
+    // 收货地址ID
     addressId: curAddress.value.id
   })
+  // 获取订单id 跳转到支付页面
   const orderId = res.result.id
+  // 跳转到支付页面 携带订单id
   router.push({
     path: '/pay',
     query: {
       id: orderId
     }
   })
-  // 更新购物车
+  // 更新购物车 - 因为结算页的数据是从购物车来的 结算成功后购物车中的数据也要更新
   cartStore.updateNewList()
 }
 
@@ -71,20 +91,23 @@ const createOrder = async () => {
         <div class="box-body">
           <div class="address">
             <div class="text">
+              <!-- 没有收货地址 -->
               <div class="none" v-if="!curAddress">您需要先添加收货地址才可提交订单。</div>
               <ul v-else>
+                <!-- 有收货地址 -->
                 <li><span>收<i />货<i />人：</span>{{ curAddress.receiver }}</li>
                 <li><span>联系方式：</span>{{ curAddress.contact }}</li>
                 <li><span>收货地址：</span>{{ curAddress.fullLocation }} {{ curAddress.address }}</li>
               </ul>
             </div>
+            <!-- 修改/添加地址 -->
             <div class="action">
               <el-button size="large" @click="showDialog = true">切换地址</el-button>
               <el-button size="large">添加地址</el-button>
             </div>
           </div>
         </div>
-        <!-- 商品信息 -->
+        <!-- 选中商品信息 -->
         <h3 class="box-title">商品信息</h3>
         <div class="box-body">
           <table class="goods">
@@ -162,7 +185,10 @@ const createOrder = async () => {
   <!-- 切换地址 -->
   <el-dialog v-model="showDialog" title="切换收货地址" width="30%" center>
     <div class="addressWrapper">
-      <div class="text item" :class="{ active: activeAddress.id === item.id }" @click="switchAddress(item)"
+      <!-- :class="{ active: activeAddress.id === item.id }"  当前激活条件 -->
+      <div class="text item" 
+        :class="{ active: activeAddress.id === item.id }" 
+        @click="switchAddress(item)"
         v-for="item in checkInfo.userAddresses" :key="item.id">
         <ul>
           <li><span>收<i />货<i />人：</span>{{ item.receiver }} </li>
@@ -173,12 +199,14 @@ const createOrder = async () => {
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button>取消</el-button>
+        <el-button @click="showDialog = false">取消</el-button>
         <el-button type="primary" @click="confirm">确定</el-button>
       </span>
     </template>
   </el-dialog>
-<!-- 添加地址 --></template>
+  <!-- 添加地址 -->
+
+</template>
 
 <style scoped lang="scss">
 @use "sass:color";

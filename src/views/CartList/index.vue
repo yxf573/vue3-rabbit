@@ -4,12 +4,11 @@ const cartStore = useCartStore()
 
 // 单选回调
 const singleCheck = (i, selected) => {
-  console.log(i, selected)
+  // console.log(i, selected)
   // store cartList 数组 无法知道要修改谁的选中状态？
   // 除了selected补充一个用来筛选的参数 - skuId
   cartStore.singleCheck(i.skuId, selected)
 }
-
 
 const allCheck = (selected) => {
   cartStore.allCheck(selected)
@@ -24,6 +23,7 @@ const allCheck = (selected) => {
           <thead>
             <tr>
               <th width="120">
+                <!-- 全选按钮 无需传参，所以直接会有个默认参数$event -->
                 <el-checkbox :model-value="cartStore.isAll" @change="allCheck" />
               </th>
               <th width="400">商品信息</th>
@@ -37,7 +37,9 @@ const allCheck = (selected) => {
           <tbody>
             <tr v-for="i in cartStore.cartList" :key="i.id">
               <td>
-                <!-- 单选框 -->
+                <!-- 单选框 同步selected状态 -->
+                <!-- @change="singleCheck(i, $event)" $event相当于当前自己命名的selected  -->
+                <!-- 如果需要拿到组件事件回传的参数，可以用箭头函数显式接收参数，或者直接使用 $event -->
                 <el-checkbox :model-value="i.selected" @change="(selected) => singleCheck(i, selected)" />
               </td>
               <td>
@@ -61,7 +63,7 @@ const allCheck = (selected) => {
               </td>
               <td class="tc">
                 <p>
-                  <el-popconfirm title="确认删除吗?" confirm-button-text="确认" cancel-button-text="取消" @confirm="delCart(i)">
+                  <el-popconfirm title="确认删除吗?" confirm-button-text="确认" cancel-button-text="取消" @confirm="cartStore.delCart(i.skuId)">
                     <template #reference>
                       <a href="javascript:;">删除</a>
                     </template>
@@ -69,6 +71,7 @@ const allCheck = (selected) => {
                 </p>
               </td>
             </tr>
+            <!-- 无商品时的显示 -->
             <tr v-if="cartStore.cartList.length === 0">
               <td colspan="6">
                 <div class="cart-none">
@@ -84,11 +87,13 @@ const allCheck = (selected) => {
       </div>
       <!-- 操作栏 -->
       <div class="action">
+        <!-- 渲染统计数据 -->
         <div class="batch">
           共 {{ cartStore.allCount }} 件商品，已选择 {{ cartStore.selectedCount }} 件，商品合计：
           <span class="red">¥ {{ cartStore.selectedPrice.toFixed(2) }} </span>
         </div>
         <div class="total">
+          <!-- 跳转到结算页面 -->
           <el-button size="large" type="primary" @click="$router.push('/checkout')">下单结算</el-button>
         </div>
       </div>
